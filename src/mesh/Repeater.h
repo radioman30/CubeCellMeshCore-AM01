@@ -1258,6 +1258,7 @@ public:
 #define LPP_ANALOG_INPUT        0x02  // 0.01 signed
 #define LPP_TEMPERATURE         0x67  // 103 - 0.1°C signed
 #define LPP_VOLTAGE             0x74  // 116 - 0.01V unsigned (MeshCore)
+#define LPP_BAROMETER           0x73  // 115 - 0.1 hPa unsigned
 
 class CayenneLPP {
 private:
@@ -1351,6 +1352,27 @@ public:
         int16_t val = (int16_t)celsius * 10;  // LPP unit is 0.1C
         buffer[cursor++] = channel;
         buffer[cursor++] = LPP_TEMPERATURE;
+        buffer[cursor++] = (val >> 8) & 0xFF;
+        buffer[cursor++] = val & 0xFF;
+        return true;
+    }
+
+    /** Temperatură în zecimi de °C (fără float). */
+    bool addTemperatureDeci(uint8_t channel, int16_t deci) {
+        if (cursor + 4 > maxSize) return false;
+        buffer[cursor++] = channel;
+        buffer[cursor++] = LPP_TEMPERATURE;
+        buffer[cursor++] = (deci >> 8) & 0xFF;
+        buffer[cursor++] = deci & 0xFF;
+        return true;
+    }
+
+    /** Presiune în Pa; în LPP se trimite în zecimi de hPa (= Pa/10). */
+    bool addBarometerPa(uint8_t channel, uint32_t pa) {
+        if (cursor + 4 > maxSize) return false;
+        uint16_t val = (uint16_t)(pa / 10);
+        buffer[cursor++] = channel;
+        buffer[cursor++] = LPP_BAROMETER;
         buffer[cursor++] = (val >> 8) & 0xFF;
         buffer[cursor++] = val & 0xFF;
         return true;

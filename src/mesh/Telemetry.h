@@ -1,5 +1,13 @@
 #pragma once
 #include <Arduino.h>
+#ifdef MC_BMP180
+#include "Bmp180.h"
+#endif
+
+// Altitudinea locului, în metri, pentru presiunea redusă la nivelul mării (0 = presiunea la stație)
+#ifndef MC_ALTITUDE_M
+#define MC_ALTITUDE_M 0
+#endif
 
 /**
  * CubeCell Telemetry Module
@@ -22,6 +30,9 @@ struct TelemetryData {
     uint32_t errorCount;    // Error count
     int16_t lastRssi;       // Last RSSI
     int8_t lastSnr;         // Last SNR (x4)
+    bool hasBaro;           // senzor BMP180 citit cu succes
+    int16_t temp10;         // temperatura senzorului, zecimi de °C
+    uint32_t pressPa;       // presiunea (redusă la nivelul mării dacă MC_ALTITUDE_M > 0), Pa
 };
 
 /**
@@ -40,6 +51,9 @@ private:
     uint32_t* pErrorCount;
     int16_t* pLastRssi;
     int8_t* pLastSnr;
+#ifdef MC_BMP180
+    Bmp180 bmp;
+#endif
 
 public:
     TelemetryManager() : lastReadTime(0), readInterval(60000),
@@ -60,6 +74,9 @@ public:
         pErrorCount = errCnt;
         pLastRssi = rssi;
         pLastSnr = snr;
+#ifdef MC_BMP180
+        bmp.begin();
+#endif
 
         // Initial read
         update();
@@ -113,6 +130,18 @@ public:
      * This is a placeholder for future implementation or external sensor
      */
     void readTemperature() {
+        #ifdef MC_BMP180
+        int16_t t10; int32_t pa;
+        if (!bmp.present()) bmp.begin();          // senzor pus după pornire / contact slab
+        data.hasBaro = bmp.read(t10, pa);
+        if (data.hasBaro) {
+            data.temp10 = t10;
+            data.temperature = (int8_t)((t10 + (t10 >= 0 ? 5 : -5)) / 10);
+            // reducere la nivelul mării: p0 ≈ p·(1 + h/8400), eroare < 1 hPa sub 500 m
+            data.pressPa = (uint32_t)pa + (uint32_t)(((int64_t)pa * MC_ALTITUDE_M) / 8400);
+            return;
+        }
+        #endif
         #ifdef CUBECELL
         // CubeCell doesn't expose internal temp easily
         // Placeholder: estimate based on chip characteristics
@@ -162,6 +191,10 @@ public:
     int8_t getTemperature() const {
         return data.temperature;
     }
+
+    bool hasBaro() const { return data.hasBaro; }
+    int16_t getTemp10() const { return data.temp10; }
+    uint32_t getPressurePa() const { return data.pressPa; }
 
     /**
      * Get uptime in seconds

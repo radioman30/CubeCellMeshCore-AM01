@@ -37,8 +37,12 @@
 // Default: MeshCore "EU/UK Narrow" preset (869.618 MHz from MeshCore app)
 // Change MC_FREQUENCY to match your network if different
 #ifdef MC_REGION_EU868
+  #ifndef MC_FREQUENCY
     #define MC_FREQUENCY        869.618f    // MHz - EU/UK Narrow (MeshCore app)
+  #endif
+  #ifndef MC_BANDWIDTH
     #define MC_BANDWIDTH        62.5f       // kHz (narrow)
+  #endif
     #define MC_SPREADING        8           // SF8
     #define MC_CODING_RATE      8           // 4/8
     #define MC_TX_POWER         21          // dBm (max HTCC-AB01 hardware)
@@ -85,7 +89,9 @@
 #define MC_RX_BOOST_ENABLED     false
 
 // LED signaling
+#ifndef MC_NO_NEOPIXEL
 #define MC_SIGNAL_NEOPIXEL      // Use NeoPixel for status
+#endif
 //#define MC_SIGNAL_GPIO13      // Use GPIO13 LED (HTCC-AB02A)
 
 //=============================================================================

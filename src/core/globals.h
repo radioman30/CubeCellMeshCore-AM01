@@ -19,7 +19,9 @@
 #define MC_MAX_SEEN_NODES       16
 
 // LED signaling - must be defined here for both main.cpp and globals.cpp
+#ifndef MC_NO_NEOPIXEL
 #define MC_SIGNAL_NEOPIXEL      // Use NeoPixel for status
+#endif
 //#define MC_SIGNAL_GPIO13      // Use GPIO13 LED (HTCC-AB02A)
 
 // Power saving defaults

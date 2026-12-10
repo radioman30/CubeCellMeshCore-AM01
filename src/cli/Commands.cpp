@@ -132,6 +132,12 @@ static bool dispatchSharedCommand(const char* cmd, CmdCtx& ctx, bool isAdmin) {
     else if (strcmp(cmd, "telemetry") == 0) {
         telemetry.update();
         CP("Batt:%dmV(%d%%) Up:%lus\n", telemetry.getBatteryMv(), telemetry.getBatteryPercent(), millis() / 1000);
+        if (telemetry.hasBaro()) {
+            int16_t t = telemetry.getTemp10(); uint32_t p = telemetry.getPressurePa();
+            CP("BMP180 T:%s%d.%dC P:%lu.%luhPa\n", t < 0 ? "-" : "", abs(t) / 10, abs(t) % 10, p / 100, (p % 100) / 10);
+        } else {
+            CP("BMP180: lipsa\n");
+        }
     }
     else if (strcmp(cmd, "nodes") == 0 || strncmp(cmd, "nodes ", 6) == 0) {
         uint8_t count = seenNodes.getCount();

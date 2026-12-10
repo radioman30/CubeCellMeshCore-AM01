@@ -564,7 +564,13 @@ bool processAuthenticatedRequest(MCPacket* pkt) {
                 // Battery voltage (channel 1) - integer mV
                 lpp.addVoltageMv(1, telemetry.getBatteryMv());
                 // Temperature (channel 2) - integer Celsius
-                lpp.addTemperatureInt(2, telemetry.getTemperature());
+                if (telemetry.hasBaro()) {
+                    // senzor BMP180: temperatura cu o zecimală + presiunea
+                    lpp.addTemperatureDeci(2, telemetry.getTemp10());
+                    lpp.addBarometerPa(2, telemetry.getPressurePa());
+                } else {
+                    lpp.addTemperatureInt(2, telemetry.getTemperature());
+                }
                 // Node count as analog input (channel 3) - integer
                 lpp.addAnalogInputInt(3, (int16_t)seenNodes.getCount());
                 // Uptime as analog input in hours (channel 4) - integer
